@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CBT&A Matching Exam</title>
+<style>
+:root{
+  --ink:#11151c; --paper:#f6f3ec; --card:#ffffff; --line:#dcd5c6;
+  --accent:#0e6e55; --accent2:#b3552f; --wrong:#a23b2e; --right:#1c7a4f;
+  --muted:#6b6457;
+  --serif:'Georgia','Iowan Old Style',serif;
+  --mono:'IBM Plex Mono','Courier New',monospace;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,sans-serif;padding:24px 16px 80px;}
+.wrap{max-width:820px;margin:0 auto;}
+header{border-bottom:3px solid var(--ink);padding-bottom:14px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px;}
+h1{font-family:var(--serif);font-size:1.5rem;margin:0;}
+.eyebrow{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;color:var(--accent2);text-transform:uppercase;margin-bottom:4px;}
+.scorebox{font-family:var(--mono);font-size:.85rem;background:var(--ink);color:var(--paper);padding:6px 12px;border-radius:3px;white-space:nowrap;}
+#tabsNav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px;}
+.tabbtn{font-family:var(--mono);font-size:.72rem;border:1px solid var(--line);background:#fff;padding:5px 9px;border-radius:14px;cursor:pointer;color:var(--muted);}
+.tabbtn.active{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+.tabbtn.done{border-color:var(--right);color:var(--right);}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:22px 22px 20px;margin-bottom:18px;}
+.tabletitle{font-family:var(--serif);font-size:1.2rem;margin:0 0 14px;}
+.optsRef{font-family:var(--mono);font-size:.78rem;background:#f0ede3;border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:18px;line-height:1.7;}
+.optsRef b{color:var(--accent2);}
+.row{display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap;}
+.rowtext{flex:1 1 380px;font-size:.95rem;line-height:1.4;}
+.rownum{font-family:var(--mono);color:var(--muted);font-size:.8rem;margin-right:4px;}
+select{
+  font-family:var(--mono);font-size:.85rem;padding:6px 8px;border:1px solid var(--line);
+  border-radius:4px;background:#fdfcf9;min-width:64px;
+}
+select.correct{border-color:var(--right);background:#e6f3eb;color:var(--right);font-weight:700;}
+select.incorrect{border-color:var(--wrong);background:#f6e8e5;color:var(--wrong);font-weight:700;}
+.rowfb{font-family:var(--mono);font-size:.78rem;flex:1 1 100%;display:none;margin-top:-4px;}
+.rowfb.show{display:block;}
+.rowfb.right{color:var(--right);}
+.rowfb.wrong{color:var(--wrong);}
+.actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;}
+button.primary{background:var(--accent2);color:#fff;border:none;padding:10px 18px;border-radius:4px;font-size:.9rem;cursor:pointer;}
+button.primary:hover{background:#8e431f;}
+button.secondary{background:#fff;color:var(--ink);border:1px solid var(--line);padding:10px 18px;border-radius:4px;font-size:.9rem;cursor:pointer;}
+button.secondary:hover{border-color:var(--ink);}
+button:disabled{opacity:.4;cursor:default;}
+.tablescore{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin-top:10px;display:none;}
+.tablescore.show{display:block;}
+footer.sumcard{background:var(--ink);color:var(--paper);border-radius:6px;padding:26px 22px;text-align:center;margin-top:30px;display:none;}
+footer.sumcard.show{display:block;}
+footer.sumcard h2{font-family:var(--serif);margin:0 0 8px;}
+footer.sumcard .big{font-size:2.4rem;font-family:var(--mono);color:#9fe3c4;}
+.restart{margin-top:14px;background:var(--accent2);color:#fff;border:none;padding:10px 20px;border-radius:4px;font-size:.9rem;cursor:pointer;}
+.restart:hover{background:#8e431f;}
+@media (max-width:480px){h1{font-size:1.2rem;} .card{padding:16px 14px;} .rowtext{flex:1 1 100%;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <div class="eyebrow">Bangladesh NSDA · Assessor Skill Set</div>
+    <h1>CBT&amp;A Matching Exam — 12 Tables</h1>
+  </div>
+  <div class="scorebox" id="scorebox">0 / 60 matched · 0 correct</div>
+</header>
+<div id="tabsNav"></div>
+<div id="tableArea"></div>
+<footer class="sumcard" id="summary">
+  <h2>Matching exam complete</h2>
+  <div class="big" id="finalScore">0 / 60</div>
+  <p id="finalPct" style="font-family:var(--mono);margin-top:6px;color:#cfd6cc;"></p>
+  <button class="restart" id="restartBtn">Retake exam</button>
+</footer>
+</div>
+
+<script>
+const TABLES = [{"title": "Table 1 \u2014 Assessment Concepts", "options": {"A": "A summary of the content", "B": "Used by assessors to judge whether the combined unit and elements have been performed to the required standard", "C": "Missing critical points or cues due to inexperience or lack of preparation", "D": "Making positive judgments about a trainee based on reputation or personal preference", "E": "Student appeal", "F": "Assessment guidelines"}, "items": [["The common error of an assessor: \u201cFailing to observe\u201d", "C"], ["\u201cFairness\u201d principle of assessment", "E"], ["Competency Standard", "F"], ["Curriculum document", "A"], ["Assessment criteria", "B"]]}, {"title": "Table 2 \u2014 Evidence & Fairness", "options": {"A": "The assessment process accurately measures the intended outcome and competencies, aligning closely with the unit requirements and standards.", "B": "An assessor verifies that the evidence submitted by the candidate meets their standards.", "C": "An assessor treats all learners equally and impartially during the assessment process.", "D": "An IT professional includes certificates from recent training courses in coding and programming.", "E": "An electrician provides written test evidence and a video recording demonstration of their practical skills.", "F": "A learner submits a project report with their unique insights and analysis."}, "items": [["Authentic evidence", "E"], ["Current evidence", "D"], ["Sufficient evidence", "F"], ["Valid evidence", "A"], ["Fair assessment", "C"]]}, {"title": "Table 3 \u2014 Context & Supportive Environment (I)", "options": {"A": "Strategy of reasonable adjustment for Gender issue", "B": "Context of Assessment", "C": "Supportive environment for assessment", "D": "Strategy of reasonable adjustment for Disabled person", "E": "Strategy of reasonable adjustment for Indigenous candidates", "F": "Strategy of reasonable adjustment for aged candidates"}, "items": [["Environment in which assessment will be carried out.", "B"], ["Ensuring that the candidates are relaxed and not too apprehensive", "C"], ["Check whether there are child care issues that impact on the timing of assessments.", "A"], ["Make sure font size is not too small", "D"], ["Check that assessment strategies are inclusive and culturally sensitive (e.g. demonstrate knowledge rather than talk about it).", "E"]]}, {"title": "Table 4 \u2014 Context & Supportive Environment (II)", "options": {"A": "Strategy of reasonable adjustment for aged candidates", "B": "Strategy of reasonable adjustment for disabled candidates", "C": "Supportive environment for Assessment", "D": "Strategy of reasonable adjustment for gender issues", "E": "Strategy of reasonable adjustment for Indigenous candidates", "F": "Context of assessment"}, "items": [["Make sure the font size is not too small", "A"], ["Environment in which assessment will be carried out", "F"], ["Ensuring that the candidates are relaxed and not too apprehensive", "C"], ["Check that assessment strategies are inclusive and culturally sensitive", "E"], ["Check whether there are childcare issues that impact the timing of the assessment", "D"]]}, {"title": "Table 5 \u2014 Principles of Assessment (I)", "options": {"A": "\u201cReliability\u201d principle of assessment", "B": "\u201cFairness\u201d principle of assessment", "C": "\u201cFlexibility\u201d principle of assessment", "D": "Context of assessment", "E": "Ensuring \u201cConfidentiality\u201d by an assessor", "F": "Ensuring \u201cFree consent\u201d by an assessor"}, "items": [["Be informed if an assessment is planned and be given details of the assessment", "F"], ["Made available only to authorized personnel and kept secure", "D"], ["Relationship between units of competency and candidate\u2019s real work", "C"], ["Assessment methods and criteria are adaptable to meet the needs of diverse learners.", "B"], ["Assessment is fair and unbiased, allowing equal opportunity for all candidates.", "A"]]}, {"title": "Table 6 \u2014 Evidence Principles", "options": {"A": "\u201cValidity\u201d principle of assessment", "B": "Authenticity of evidence", "C": "Currency of evidence", "D": "Sufficiency of evidence", "E": "\u201cReliability\u201d principle of assessment", "F": "Flexibility principle of assessment"}, "items": [["The evidence gathered from multiple tasks and pieces of evidence, ensuring the candidate has demonstrated all aspects of competence for the role.", "D"], ["Two different assessors observing the same candidate\u2019s task give the same result for their performance, showing the assessment is accurate and reliable.", "E"], ["A candidate is struggling with literacy, so the assessor allows them to provide oral responses instead of a written test, ensuring the method adapts to the learner\u2019s needs.", "F"], ["An assessment tests the employee\u2019s ability to operate a machine safely, directly related to the performance criteria for the unit of competency.", "A"], ["The candidate provides a portfolio of their own work, including signed documents and direct observations by the assessor, proving the evidence is truly theirs.", "B"]]}, {"title": "Table 7 \u2014 Reliability, Flexibility & Reasonable Adjustment", "options": {"A": "Authentic", "B": "Reasonable adjustment for \u201cdisabled candidate\u201d", "C": "Reliable", "D": "Flexible", "E": "Reasonable adjustment for \u201caged\u201d candidate", "F": "Reasonable adjustment for \u201cindigenous\u201d candidate"}, "items": [["The same practical test produces consistent results when administered by different assessors", "C"], ["Have a number of shorter assessments rather than trying to cram too much into one session", "E"], ["An assessor checks that a submitted project was completed by the candidate and not someone else", "A"], ["Use graphics, pictures, and color coding instead of, or to support, text", "F"], ["A trainee is allowed to demonstrate their skills in a simulated environment because their workplace lacks the necessary equipment", "D"]]}, {"title": "Table 8 \u2014 Adjustment, Validation, Bias & RPL", "options": {"A": "Horn effect", "B": "Assessment Validation", "C": "Halo effect", "D": "Marking down the middle", "E": "Reasonable Adjustment", "F": "Recognition of Prior Learning (RPL)"}, "items": [["Modifications in assessments to support candidates with disabilities or special needs.", "E"], ["Assess based on previous good performance.", "C"], ["Process of reviewing and improving assessment tools to ensure reliability and fairness.", "B"], ["Process of assessing previous work experience to grant a competency certificate.", "F"], ["Assessor rates overall performance as poor due to one incorrect answer.", "A"]]}, {"title": "Table 9 \u2014 Context & Reasonable Adjustment Strategies", "options": {"A": "Strategy of reasonable adjustment for aged candidates", "B": "Strategy of reasonable adjustment for indigenous candidates", "C": "Strategy of reasonable adjustment for Gender issue", "D": "Context of Assessment", "E": "Supportive environment for assessment", "F": "Strategy of reasonable adjustment for Disabled person"}, "items": [["Environment in which assessment will be carried out", "D"], ["Making sure that the environment is suitable for assessment", "E"], ["Have a number of shorter assessments rather than trying to cram too much into one session.", "F"], ["Read any printed information to the candidate.", "A"], ["Identify any events and obligations that may affect the timing of the assessment, e.g. funerals", "B"]]}, {"title": "Table 10 \u2014 Competency Standard, Tabs & Reliability", "options": {"A": "Assessment practices should be monitored and reviewed to ensure there is consistency in the interpretation of evidence", "B": "This is the environment or setting in which the assessment activity takes place", "C": "Provides information about the competencies associated with different occupations within a particular industry; ideally leads to include assessment guidelines", "D": "A paragraph formatting feature used to align text", "E": "Provides advice on assessment and must be read together with the performance criteria"}, "items": [["Competency standard", "C"], ["Evidence guide", "E"], ["Tabs", "D"], ["Context of assessment", "B"], ["Reliability", "A"]]}, {"title": "Table 11 \u2014 Principles of Assessment (II)", "options": {"A": "\u201cReliability\u201d principle of assessment", "B": "\u201cFairness\u201d principle of assessment", "C": "\u201cFlexibility\u201d principle of assessment", "D": "Context of Assessment", "E": "Ensuring \u201cConfidentiality\u201d by an assessor", "F": "Ensuring \u201cFree consent\u201d by an assessor"}, "items": [["Be informed if an assessment is planned and be given details of the assessment", "F"], ["Made available only to authorized personnel and kept secure", "E"], ["Relationship between units of competency and candidate\u2019s real work", "D"], ["Assessment methods and criteria are adaptable to meet the needs of diverse learners.", "C"], ["Assessment is fair and unbiased, allowing equal opportunity for all candidates.", "B"]]}, {"title": "Table 12 \u2014 Context & Reasonable Adjustment Strategies (repeat)", "options": {"A": "Strategy of reasonable adjustment for aged candidates", "B": "Strategy of reasonable adjustment for indigenous candidates", "C": "Strategy of reasonable adjustment for Gender issue", "D": "Context of Assessment", "E": "Supportive environment for assessment", "F": "Strategy of reasonable adjustment for Disabled person"}, "items": [["Environment in which assessment will be carried out", "D"], ["Making sure that the environment is suitable for assessment", "E"], ["Have a number of shorter assessments rather than trying to cram too much into one session.", "F"], ["Read any printed information to the candidate.", "A"], ["Identify any events and obligations that may affect the timing of the assessment, e.g. funerals", "B"]]}];
+let currentTable = 0;
+let totalMatched = 0, totalCorrect = 0;
+const totalItems = TABLES.reduce((s,t)=>s+t.items.length,0);
+const tableState = TABLES.map(()=>({checked:false, correctCount:0}));
+
+function letters(optMap){ return Object.keys(optMap); }
+
+function renderNav(){
+  const nav = document.getElementById('tabsNav');
+  nav.innerHTML = '';
+  TABLES.forEach((t,i)=>{
+    const b = document.createElement('button');
+    b.className = 'tabbtn' + (i===currentTable?' active':'') + (tableState[i].checked?' done':'');
+    b.textContent = (i+1);
+    b.title = t.title;
+    b.addEventListener('click', ()=>{ currentTable=i; renderAll(); });
+    nav.appendChild(b);
+  });
+}
+
+function renderTable(){
+  const area = document.getElementById('tableArea');
+  area.innerHTML = '';
+  const t = TABLES[currentTable];
+  const card = document.createElement('div');
+  card.className = 'card';
+
+  const h = document.createElement('p');
+  h.className = 'tabletitle';
+  h.textContent = t.title;
+  card.appendChild(h);
+
+  const ref = document.createElement('div');
+  ref.className = 'optsRef';
+  ref.innerHTML = Object.entries(t.options).map(([k,v])=>'<div><b>'+k+'.</b> '+v+'</div>').join('');
+  card.appendChild(ref);
+
+  const opts = letters(t.options);
+
+  t.items.forEach((item, idx)=>{
+    const [text, ans] = item;
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.id = 'row'+currentTable+'_'+idx;
+
+    const rt = document.createElement('div');
+    rt.className = 'rowtext';
+    rt.innerHTML = '<span class="rownum">'+(idx+1)+'.</span>'+text;
+    row.appendChild(rt);
+
+    const sel = document.createElement('select');
+    sel.id = 'sel'+currentTable+'_'+idx;
+    const blank = document.createElement('option');
+    blank.value=''; blank.textContent='Select —';
+    sel.appendChild(blank);
+    opts.forEach(o=>{
+      const op = document.createElement('option');
+      op.value = o; op.textContent = o;
+      sel.appendChild(op);
+    });
+    row.appendChild(sel);
+
+    const fb = document.createElement('div');
+    fb.className = 'rowfb';
+    fb.id = 'rowfb'+currentTable+'_'+idx;
+    row.appendChild(fb);
+
+    card.appendChild(row);
+
+    if(tableState[currentTable].checked){
+      applyRowResult(currentTable, idx, ans);
+    }
+  });
+
+  const actions = document.createElement('div');
+  actions.className = 'actions';
+
+  const checkBtn = document.createElement('button');
+  checkBtn.className = 'primary';
+  checkBtn.textContent = tableState[currentTable].checked ? 'Checked' : 'Check answers';
+  checkBtn.disabled = tableState[currentTable].checked;
+  checkBtn.addEventListener('click', ()=>checkTable(currentTable));
+  actions.appendChild(checkBtn);
+
+  if(currentTable < TABLES.length-1){
+    const nextBtn = document.createElement('button');
+    nextBtn.className = 'secondary';
+    nextBtn.textContent = 'Next table →';
+    nextBtn.addEventListener('click', ()=>{ currentTable++; renderAll(); });
+    actions.appendChild(nextBtn);
+  }
+  if(currentTable > 0){
+    const prevBtn = document.createElement('button');
+    prevBtn.className = 'secondary';
+    prevBtn.textContent = '← Previous table';
+    prevBtn.addEventListener('click', ()=>{ currentTable--; renderAll(); });
+    actions.appendChild(prevBtn);
+  }
+  card.appendChild(actions);
+
+  const ts = document.createElement('div');
+  ts.className = 'tablescore' + (tableState[currentTable].checked ? ' show' : '');
+  ts.id = 'tablescore';
+  ts.textContent = tableState[currentTable].checked
+    ? (tableState[currentTable].correctCount + ' / ' + t.items.length + ' correct in this table')
+    : '';
+  card.appendChild(ts);
+
+  area.appendChild(card);
+}
+
+function applyRowResult(ti, idx, correctAns){
+  const sel = document.getElementById('sel'+ti+'_'+idx);
+  const fb = document.getElementById('rowfb'+ti+'_'+idx);
+  if(!sel) return;
+  sel.disabled = true;
+  const chosen = sel.value;
+  fb.classList.add('show');
+  if(chosen === correctAns){
+    sel.classList.add('correct');
+    fb.classList.add('right');
+    fb.textContent = '✓ Correct (' + correctAns + ')';
+  } else {
+    sel.classList.add('incorrect');
+    fb.classList.add('wrong');
+    fb.textContent = '✗ Your answer: ' + (chosen || '(none)') + ' — Correct: ' + correctAns;
+  }
+}
+
+function checkTable(ti){
+  const t = TABLES[ti];
+  let correctCount = 0;
+  t.items.forEach((item, idx)=>{
+    const [, ans] = item;
+    const sel = document.getElementById('sel'+ti+'_'+idx);
+    if(sel.value === ans) correctCount++;
+  });
+  tableState[ti].checked = true;
+  tableState[ti].correctCount = correctCount;
+  recomputeTotals();
+  renderAll();
+}
+
+function recomputeTotals(){
+  totalMatched = 0; totalCorrect = 0;
+  tableState.forEach((s,i)=>{
+    if(s.checked){
+      totalMatched += TABLES[i].items.length;
+      totalCorrect += s.correctCount;
+    }
+  });
+  document.getElementById('scorebox').textContent = totalMatched + ' / ' + totalItems + ' matched · ' + totalCorrect + ' correct';
+  const summary = document.getElementById('summary');
+  if(tableState.every(s=>s.checked)){
+    summary.classList.add('show');
+    document.getElementById('finalScore').textContent = totalCorrect + ' / ' + totalItems;
+    document.getElementById('finalPct').textContent = Math.round(totalCorrect/totalItems*100) + '% score';
+  } else {
+    summary.classList.remove('show');
+  }
+}
+
+function renderAll(){
+  renderNav();
+  renderTable();
+}
+
+document.getElementById('restartBtn').addEventListener('click', ()=>location.reload());
+
+renderAll();
+</script>
+</body>
+</html>
